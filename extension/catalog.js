@@ -5,6 +5,7 @@
   let sequence = 0;
   const sessionKey = path => path.match(/\/c\/([^/]+)\/?$/)?.[1] || path;
   function sourceId(source) {
+    const providerId=BookProvider.sourceKey(source);if(providerId)return providerId;
     const owner = source.closest('[data-chatgpt-selection-message-id],[data-message-id]');
     const id = owner?.getAttribute('data-chatgpt-selection-message-id') || owner?.getAttribute('data-message-id') || source.querySelector('[data-dil-message-id]')?.getAttribute('data-dil-message-id') || source.id;
     if (id) return id;
@@ -12,10 +13,10 @@
     return nodeIds.get(source);
   }
   function books() {
-    document.querySelectorAll('a[data-interactive-row-link][href],nav a[href],aside a[href]').forEach(anchor => {
+    document.querySelectorAll(BookProvider.id==='chatgpt'?'a[data-interactive-row-link][href],nav a[href],aside a[href]':'a[href]').forEach(anchor => {
       let url;
       try { url = new URL(anchor.href,location.href); } catch { return; }
-      if (url.origin !== location.origin || !/\/c\/[^/]+\/?$/.test(url.pathname)) return;
+      if (url.origin !== location.origin || !BookProvider.conversationPath(url.pathname)) return;
       const title = (anchor.getAttribute('aria-label') || anchor.textContent).trim();
       if (title) bookCache.set(sessionKey(url.pathname),{path:url.pathname,title,anchor});
     });
@@ -39,6 +40,8 @@
     return copy.textContent.replace(/\s+/g,' ').trim();
   }
   function rounds() {
+    const units=BookProvider.roundUnits();
+    if(units){const result=[];let current;for(const {node,role,source} of units){if(role==='user'){current={id:sourceId(node),question:questionText(node),source:null,sourceId:null};result.push(current);}else if(source){if(!current||current.source){current={id:`answer-${sourceId(source)}`,question:'',source:null,sourceId:null};result.push(current);}current.source=source;current.sourceId=sourceId(source);}}return result;}
     const result = [], seen = new Set(); let current;
     const selector = '[data-chatgpt-search-unit-key],[data-message-author-role],[data-markdown-text-style="assistant-message"]';
     document.querySelectorAll(selector).forEach(unit => {
@@ -88,7 +91,7 @@
   function tree(currentSource, currentBlocks) {
     refresh(currentSource,currentBlocks);
     const result = books();
-    if (!result.some(b=>sessionKey(b.path)===sessionKey(location.pathname))) result.unshift({path:location.pathname,title:document.title.replace(/\s*[-|·]\s*ChatGPT$/i,'') || '当前会话',anchor:null});
+    if (!result.some(b=>sessionKey(b.path)===sessionKey(location.pathname))) result.unshift({path:location.pathname,title:document.title.replace(/\s*[-|·]\s*(ChatGPT|Google Gemini|Gemini|DeepSeek)$/i,'') || '当前会话',anchor:null});
     return result.map(book=>{
       const current=sessionKey(book.path)===sessionKey(location.pathname);
       return {...book,path:current?location.pathname:book.path,rounds:sessionCache.get(sessionKey(book.path))?.rounds || [],current};
@@ -103,7 +106,7 @@
   const pause = ms => new Promise(resolve=>setTimeout(resolve,ms));
   async function loadHistory({signal,onUpdate} = {}) {
     const scroller = document.querySelector('[data-app-action-sidebar-scroll]') || scrollParent(books().find(b=>b.anchor?.isConnected)?.anchor);
-    if (!scroller || scroller === document.scrollingElement || !scroller.clientHeight) throw new Error('请先展开 ChatGPT 原侧栏，再加载历史会话');
+    if (!scroller || scroller === document.scrollingElement || !scroller.clientHeight) throw new Error(`请先展开 ${BookProvider.name} 原侧栏，再加载历史会话`);
     const top = scroller.scrollTop; const expanded=[];let unchanged = 0, count = books().length;
     try {
       // Expand the same project rows and "展开显示" controls exposed by ChatGPT's own sidebar.
@@ -142,7 +145,7 @@
     }
   }
   async function loadEarlier({source,signal,onUpdate} = {}) {
-    const native = source?.isConnected ? source : document.querySelector('[data-markdown-text-style="assistant-message"],[data-message-author-role="assistant"]');
+    const native = source?.isConnected ? source : BookProvider.nativeSource();
     const scroller = scrollParent(native); if (!scroller) return;
     const path=location.pathname,key=sessionKey(path),top = scroller.scrollTop; let unchanged=0, count=refresh().rounds.length;
     try {

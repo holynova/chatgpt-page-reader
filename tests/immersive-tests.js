@@ -45,6 +45,7 @@ globalThis.runImmersiveTests = async function () {
   const active=[...document.querySelectorAll('[data-book-reader=host]')].find(n=>!!n.shadowRoot.querySelector('.reader'));
   root=active?.shadowRoot;
   check('新回答单独接到书内且维持沉浸模式',root?.querySelector('.reader').dataset.immersive==='true' && root.querySelector('.spread').textContent.includes('追问的新回答') && !root.querySelector('.spread').textContent.includes('让阅读，回到'));
+  for(let i=0;i<30&&!root?.querySelector('.spread').textContent.includes('流式回答完成');i++)await wait(100);
   check('流式后续内容继续显示',root?.querySelector('.spread').textContent.includes('流式回答完成'));
   check('发送后书内输入框清空',root?.querySelector('.ask textarea').value==='');
   root.querySelector('[data-action=catalog]').click();

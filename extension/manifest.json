@@ -1,18 +1,46 @@
 {
   "manifest_version": 3,
-  "name": "回答成书 · ChatGPT 分页阅读",
-  "version": "0.4.1",
-  "description": "把 ChatGPT 的单条回答排成一页页的书，支持单双页、目录、追问和阅读排版。",
-  "permissions": ["storage", "activeTab", "scripting"],
-  "background": {"service_worker": "background.js"},
+  "name": "回答成书 · AI 分页阅读",
+  "version": "0.6.1",
+  "description": "将 AI 长回答排成可翻页的书，支持单双页、沉浸阅读、跨轮阅读和排版。",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
     "default_title": "分页阅读当前回答",
-    "default_icon": {"16":"icons/16.png","32":"icons/32.png"}
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png"
+    }
   },
-  "icons": {"16":"icons/16.png","48":"icons/48.png","128":"icons/128.png"},
-  "content_scripts": [{
-    "matches": ["https://chatgpt.com/*", "https://chat.openai.com/*"],
-    "js": ["styles.js", "paginator.js", "composer.js", "catalog.js", "content.js"],
-    "run_at": "document_idle"
-  }]
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://gemini.google.com/*",
+        "https://chat.deepseek.com/*"
+      ],
+      "js": [
+        "providers.js",
+        "styles.js",
+        "paginator.js",
+        "composer.js",
+        "catalog.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
 }

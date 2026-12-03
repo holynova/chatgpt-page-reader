@@ -9,7 +9,7 @@ globalThis.runReaderProgressTests = async function () {
   const paragraph=source.querySelectorAll('p')[9];
   paragraph.scrollIntoView({block:'start',behavior:'instant'});window.scrollBy({top:100,behavior:'instant'});
   source.dispatchEvent(new PointerEvent('pointerover',{bubbles:true}));
-  const caret=document.caretRangeFromPoint(source.getBoundingClientRect().left+12,105);
+  const caret=document.caretRangeFromPoint(source.getBoundingClientRect().left+1,81);
   const point=caret.startContainer,pointOffset=caret.startOffset;
   const before=scrollY;
   const prefix=document.createRange();prefix.selectNodeContents(source);prefix.setEnd(point,pointOffset);
@@ -37,7 +37,12 @@ globalThis.runReaderProgressTests = async function () {
   const currentText=selected.textContent;
   await runtimeOpen();await wait();
   check('工具栏消息可以退出模式',!root.querySelector('.reader'));
-  check('翻页后退出保留新的进度',scrollY>before+30,{before,after:scrollY,currentOffset});
+  // Verify the selected page's actual text position, rather than assuming a
+  // minimum pixel scroll (different viewport sizes wrap the native text differently).
+  const mapping=BookPaginator.extract(source).sourcePoints.find(p=>p.end>currentOffset);
+  const restored=document.createRange(),local=Math.max(0,currentOffset-mapping.start);
+  restored.setStart(mapping.node,local);restored.setEnd(mapping.node,Math.min(mapping.node.length,local+1));
+  check('翻页后退出保留新的进度',Math.abs(restored.getBoundingClientRect().top-80)<50,{before,after:scrollY,currentOffset,pointTop:restored.getBoundingClientRect().top});
   await runtimeOpen();await wait();
   const reopened=[...root.querySelectorAll('.spread .paper-content')].map(n=>n.textContent).join('');
   check('再次开启仍在刚才阅读的内容附近',reopened.includes(currentText.slice(0,25)),{expected:currentText.slice(0,25),actual:reopened.slice(0,100)});

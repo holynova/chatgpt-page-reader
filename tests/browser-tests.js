@@ -28,7 +28,7 @@ globalThis.runReaderTests = async function () {
       if(paper.scrollHeight>paper.clientHeight+1)overflow.push({page:root.querySelector('.position').textContent,height:paper.clientHeight,scroll:paper.scrollHeight});
       pageRows.push(...[...paper.querySelectorAll('tbody tr')].map(r=>r.firstElementChild.textContent));
     }
-    const next=root.querySelector('[data-action=next]'); if(next.disabled)break; next.click(); turns++;
+    const next=root.querySelector('[data-action=next]'); if(next.disabled||((p)=>Number(p.match(/^(?:\d+–)?(\d+)/)?.[1])>=Number(p.split('/')[1]))(root.querySelector('.position').textContent))break; next.click(); turns++;
   }while(turns<300);
   const all=pageText.join('');
   check('长文确实被分成多页',turns>4,turns);
@@ -53,7 +53,7 @@ globalThis.runReaderTests = async function () {
   const size=root.querySelector('[name=size]');size.value='24';size.dispatchEvent(new Event('input',{bubbles:true}));await wait();
   check('字号设置生效',getComputedStyle(root.querySelector('.spread .paper-content')).fontSize==='24px');
   check('仅保存排版设置',JSON.parse(localStorage.getItem('bookReaderSettings')).size===24 && !JSON.stringify(localStorage).includes('全文结束'));
-  const theme=root.querySelector('[name=theme]');theme.value='dark';theme.dispatchEvent(new Event('input',{bubbles:true}));await wait();
+  const theme=root.querySelector('[name=theme][value=dark]');theme.checked=true;theme.dispatchEvent(new Event('input',{bubbles:true}));await wait();
   check('夜间纸张设置',root.querySelector('.reader').dataset.theme==='dark');
   const update=document.createElement('p');update.textContent='【流式更新测试】';source.append(update);await wait();
   check('原回答变化提示刷新',!root.querySelector('.notice').hidden);

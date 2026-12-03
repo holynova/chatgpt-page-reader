@@ -11,3 +11,9 @@ artifacts/v2-work-in-progress.png
 artifacts/ui-v4-draft.png
 artifacts/readme-preview.html
 artifacts/readme-preview-*.png
+
+artifacts/curl-midpoint.png
+
+release/chrome-web-store/packages/*.zip
+release/chrome-web-store/evidence/unpacked/
+release/chrome-web-store/evidence/demo.html

@@ -32,4 +32,46 @@ globalThis.BookReaderStyles = `
 .settings{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:24px 20px;padding:26px;overflow-y:auto}.setting{font-size:12px;gap:12px;color:var(--ink)}.setting>span{font-weight:500}.setting output{color:var(--muted);font-weight:400}.setting input[type=range]{height:20px;accent-color:var(--accent)}.setting select{height:40px;padding:7px 12px;border:0;border-radius:9px;background:var(--control)}.mode-setting,.font-setting,.size-setting{grid-column:1/-1}.layout{display:flex;gap:4px;background:var(--control);padding:4px;border:0;border-radius:22px}.layout button{flex:1;border:0;border-radius:18px;padding:6px 14px;color:var(--muted);background:transparent}.layout button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 2px 5px #202a3610}.font-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.font-choice{position:relative;cursor:pointer}.font-choice input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.font-choice span{display:block;text-align:center;padding:15px 6px;background:var(--control);border:1px solid transparent;border-radius:9px;font-size:14px}.font-choice:has(input:checked) span{color:var(--accent);border-color:var(--accent);background:var(--paper)}.font-choice:has(input:focus-visible) span{outline:2px solid var(--accent);outline-offset:2px}.settings .reset{border:0;padding:5px 0;color:var(--muted);justify-self:end}
 @media(max-width:1100px){.reader{padding:48px 72px 22px 20px}.reader[data-immersive=true]{padding:58px 80px 28px 32px}.tools{right:-62px;gap:14px}.tools button{width:42px;height:42px}.catalog,.settings{width:min(400px,100%)}.bottom{padding:10px 30px 18px}.navigation button{min-width:74px}}
 @media(max-width:650px){.reader,.reader[data-immersive=true]{padding:44px 52px 12px 12px}.reading{border-radius:12px}.tools{right:-43px;gap:12px}.tools button{width:34px;height:34px}.tools svg{width:18px;height:18px}.type-icon{font-size:18px}.reader-meta{top:-35px;font-size:12px}.settings{padding:20px;gap:18px 12px}.catalog,.settings{border-radius:12px}.bottom{padding:8px 16px 12px}.navigation{gap:5px}.navigation button{font-size:12px;min-width:65px;padding:4px 8px}.position{font-size:12px;min-width:40px}}
+/* Discreet controls keep the reading surface still. Focus and open panels remain visible. */
+.reader-meta>button{display:grid;place-items:center;width:32px;height:32px;padding:7px}.reader-meta>button svg{width:18px;height:18px}
+.navigation button{display:grid;place-items:center;min-width:36px;width:36px;height:32px;padding:6px}.navigation button svg{width:18px;height:18px}
+.round-context{flex:none;margin:22px var(--margin,48px) 0;max-height:48px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font:12px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--muted)}
+.reader[data-immersive=true]{padding:28px 76px 20px 24px}.reader[data-immersive=true] .reader-meta{top:0;left:18px;right:18px;z-index:6;transform:translateY(-4px)}
+.reader[data-immersive=true] .reader-mark,.reader[data-immersive=true] .reader-title{display:none}
+.reader[data-immersive=true] .reader-meta>button{margin-left:auto;background:var(--paper)}
+.reader[data-immersive=true] .tools{right:-60px;gap:10px}
+.reader[data-immersive=true] .tools button{width:38px;height:38px;background:transparent;box-shadow:none}
+.reader[data-immersive=true] .tools,.reader[data-immersive=true] .reader-meta,.reader[data-immersive=true] .navigation{transition:opacity .2s ease}
+.reader[data-immersive=true][data-controls=quiet][data-panel=none]:not([data-ask=true]) .tools,.reader[data-immersive=true][data-controls=quiet][data-panel=none]:not([data-ask=true]) .reader-meta,.reader[data-immersive=true][data-controls=quiet][data-panel=none]:not([data-ask=true]) .navigation{opacity:0}
+.reader[data-immersive=true] .tools:hover,.reader[data-immersive=true] .tools:focus-within,.reader[data-immersive=true] .reader-meta:hover,.reader[data-immersive=true] .reader-meta:focus-within,.reader[data-immersive=true] .navigation:hover,.reader[data-immersive=true] .navigation:focus-within{opacity:1!important}
+.turn-ghost{position:absolute;inset:0;z-index:2;pointer-events:none;background:var(--paper)}.book{isolation:isolate}.effect-setting{grid-column:1/-1}
+@media(max-width:650px){.reader[data-immersive=true]{padding:20px 48px 12px 12px}.reader[data-immersive=true] .tools{right:-38px}.reader[data-immersive=true] .tools button{width:32px;height:32px}.round-context{font-size:11px}.reader[data-immersive=true] .reader-meta{right:8px}}
+@media(prefers-reduced-motion:reduce){.reader[data-immersive=true] .tools,.reader[data-immersive=true] .reader-meta,.reader[data-immersive=true] .navigation{transition:none}}
+.reader[data-immersive=true][data-controls=visible] .tools,.reader[data-immersive=true][data-controls=visible] .reader-meta,.reader[data-immersive=true][data-controls=visible] .navigation{transition:none}
+.curl-turn{background:transparent;overflow:hidden;contain:layout paint}
+.curl-mask,.curl-front{position:absolute;top:0;left:0;height:100%;transform-origin:0 0}
+.curl-mask{width:200%;overflow:hidden}.curl-front{width:50%;background:var(--paper)}
+.curl-mask,.curl-front,.curl-shadow,.curl-paper{will-change:transform}
+.curl-shadow,.curl-paper{position:absolute;top:0;bottom:0;left:0;transform-origin:0 0}
+.curl-shadow{width:48px;background:linear-gradient(90deg,#171d2350,#171d231c 35%,transparent)}
+.curl-paper{width:calc(100% / 6);border-radius:90% 0 0 56% / 12% 0 0 8%;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--paper),#252729 16%),var(--paper) 24%,color-mix(in srgb,var(--paper),white 21%) 62%,color-mix(in srgb,var(--paper),#252729 23%) 100%)}
+.reader[data-theme=dark] .curl-paper{background:linear-gradient(90deg,var(--paper),color-mix(in srgb,var(--paper),white 8%) 48%,color-mix(in srgb,var(--paper),white 14%) 68%,color-mix(in srgb,var(--paper),black 35%))}
+.chapter-caption{z-index:3}
+/* Independently cap the measure of the text, keeping the paper size stable. */
+.leaf{padding-top:var(--page-top,var(--margin,48px))}
+.paper-content:not(.measure){width:var(--text-width);max-width:100%;margin-inline:auto}
+.chapter-caption{left:var(--text-left,var(--margin));right:auto;width:var(--text-width);max-width:calc(100% - 32px)}
+.round-context{opacity:0;transition:none;outline-offset:3px}.round-context:hover,.round-context:focus{opacity:1}
+.lineLength-setting,.theme-setting{grid-column:1/-1}
+.choice-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.effect-setting .choice-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+.radio-choice{position:relative;cursor:pointer;min-width:0}.radio-choice input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.radio-choice span{display:flex;align-items:center;justify-content:center;min-height:40px;padding:10px 5px;border:1px solid transparent;border-radius:9px;background:var(--control);font-size:12px;line-height:1.4;text-align:center}
+.radio-choice:has(input:checked) span{border-color:var(--accent);color:var(--accent);background:var(--paper)}
+.radio-choice:has(input:focus-visible) span{outline:2px solid var(--accent);outline-offset:2px}
+.font-options .font-choice span{font-size:14px;min-height:46px;padding:10px 4px}
+.radio-choice:not(.font-choice) span{gap:7px}.radio-choice:not(.font-choice) span::before{content:"";width:11px;height:11px;flex:none;border:1px solid var(--muted);border-radius:50%}
+.radio-choice:not(.font-choice):has(input:checked) span::before{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 2px var(--paper)}
+.settings{gap:18px 16px;padding:22px}.size-setting{grid-column:auto}
 `;

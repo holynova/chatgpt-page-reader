@@ -12,3 +12,5 @@ Motif: two pages and the outside vertical tool rail.
 Composition: editorial, quiet, proof first.
 
 The README uses a Markdown title and actual product screenshots rather than a generated banner. Essential instructions stay in Markdown. Screenshots use original demonstration text, not private chats or the third-party book screenshots used as layout references.
+
+V0.5: immersive paper expands toward the viewport edges; the title is removed; tools become bare icons and fade on idle. Screenshots are refreshed from the shipped product scripts. A small round prompt preserves conversation context. Settings add page effects without forcing animation.

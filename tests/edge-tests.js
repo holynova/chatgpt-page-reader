@@ -28,7 +28,7 @@ globalThis.runReaderEdgeTests = async function () {
       check('图片整体适配书页',img.getBoundingClientRect().height<=paper.clientHeight && img.getBoundingClientRect().width<=paper.clientWidth);
       img.click();check('图片可放大',!!root.querySelector('dialog')?.open);root.querySelector('dialog button').click();found=true;break;
     }
-    const next=root.querySelector('[data-action=next]');if(next.disabled)break;next.click();
+    const next=root.querySelector('[data-action=next]');if(next.disabled||((p)=>Number(p.match(/^(?:\d+–)?(\d+)/)?.[1])>=Number(p.split('/')[1]))(root.querySelector('.position').textContent))break;next.click();
   }
   check('图片没有丢失',found);
   // Isolate the paginator with pathological content, independent of ChatGPT markup.

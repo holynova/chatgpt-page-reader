@@ -3,7 +3,7 @@ globalThis.runLayoutTests=async function(){
  const source=document.querySelector('#source');source.scrollIntoView({block:'start',behavior:'instant'});window.scrollBy({top:-80,behavior:'instant'});document.querySelector('[data-book-reader=entry]').shadowRoot.querySelector('.launch').click();await wait();
  const root=document.querySelector('[data-book-reader=host][data-book-source=source]').shadowRoot;root.querySelector('[data-action=immersive]').click();await wait();
  const reader=root.querySelector('.reader'),paper=root.querySelector('.reading'),rail=root.querySelector('.tools');
- check('默认是浅灰背景与白色书页',getComputedStyle(reader).backgroundColor==='rgb(244, 245, 247)'&&getComputedStyle(paper).backgroundColor==='rgb(255, 255, 255)');
+ check('默认是暖灰背景与白色书页',getComputedStyle(reader).backgroundColor==='rgb(244, 242, 238)'&&getComputedStyle(paper).backgroundColor==='rgb(255, 255, 255)');
  check('工具栏位于书页右侧',rail.getBoundingClientRect().left>=paper.getBoundingClientRect().right&&rail.getBoundingClientRect().right<=innerWidth);
  check('工具按钮为圆形',[...rail.querySelectorAll('button:not([hidden])')].every(n=>getComputedStyle(n).borderRadius==='50%'&&Math.abs(n.offsetWidth-n.offsetHeight)<1));
  check('双页中间没有分隔边框',root.querySelectorAll('.leaf').length===1||getComputedStyle(root.querySelector('.leaf+.leaf')).borderLeftWidth==='0px');
@@ -18,10 +18,10 @@ globalThis.runLayoutTests=async function(){
  root.querySelector('.panel-backdrop').click();check('点击遮罩收起面板并保留书页',root.querySelector('.catalog').hidden&&root.querySelector('.position').textContent===position);
  root.querySelector('[data-action=settings]').click();
  check('排版是右侧覆盖面板',!root.querySelector('.settings').hidden&&Math.abs(root.querySelector('.settings').getBoundingClientRect().right-paper.getBoundingClientRect().right)<2&&root.querySelector('.spread').getBoundingClientRect().width===width);
- check('字体使用可选择的卡片',root.querySelectorAll('.font-choice').length===3);
+ check('字体使用可选择的卡片',root.querySelectorAll('.font-choice').length===9);
  const sans=root.querySelector('[name=font][value=sans]');sans.checked=true;sans.dispatchEvent(new Event('input',{bubbles:true}));await wait();
  check('字体卡片作用于实际书页',getComputedStyle(root.querySelector('.paper-content')).fontFamily.includes('Segoe UI'));
- root.querySelector('[data-action=theme]').click();await wait();check('深色模式同步排版选择',reader.dataset.theme==='dark'&&root.querySelector('[name=theme]').value==='dark');
+ root.querySelector('[data-action=theme]').click();await wait();check('深色模式同步排版选择',reader.dataset.theme==='dark'&&root.querySelector('[name=theme]:checked').value==='dark');
  const before=root.querySelector('.leaf').offsetHeight;root.querySelector('[data-action=ask]').click();await wait();
  check('追问打开时收起排版面板',root.querySelector('.settings').hidden&&!root.querySelector('.ask').hidden);
  check('追问不会遮挡正文',root.querySelector('.leaf').offsetHeight<before&&root.querySelector('.book').getBoundingClientRect().bottom<=root.querySelector('.ask').getBoundingClientRect().top);

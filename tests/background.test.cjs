@@ -20,9 +20,9 @@ test('已加载的回答由工具栏直接启动，无重复注入',async()=>{
 test('安装前打开的页面自动补注入后启动',async()=>{
   const f=fixture([new Error('No receiving end'),{ok:true}]);await f.click({id:12,url:'https://chatgpt.com/c/test'});
   const inject=f.calls.find(c=>c[0]==='inject')[1];assert.equal(inject.target.tabId,12);
-  assert.equal(inject.files.join(','),'styles.js,paginator.js,composer.js,catalog.js,content.js');assert.equal(f.calls.filter(c=>c[0]==='send').length,2);
+  assert.equal(inject.files.join(','),'providers.js,styles.js,paginator.js,composer.js,catalog.js,content.js');assert.equal(f.calls.filter(c=>c[0]==='send').length,2);
 });
-test('非ChatGPT域名不注入，即使点击工具栏已授予activeTab',async()=>{
+test('未支持的域名不注入，即使点击工具栏已授予activeTab',async()=>{
   for(const url of ['https://example.com/','https://chatgpt.com.evil.example/','file:///tmp/chatgpt.com']){
     const f=fixture([]);await f.click({id:12,url});assert.ok(!f.calls.some(c=>['send','inject'].includes(c[0])));
     assert.equal(f.calls.find(c=>c[0]==='badge')[1].text,'!');
@@ -35,4 +35,8 @@ test('空对话有明确状态反馈',async()=>{
 test('注入后依旧不能通信时提示刷新',async()=>{
   const f=fixture([new Error('missing'),new Error('failed')]);await f.click({id:12,url:'https://chatgpt.com/c/test'});
   assert.match(f.calls.find(c=>c[0]==='title')[1].title,/刷新/);
+});
+
+test('Gemini 和 DeepSeek 工具栏启动且不匹配相似恶意域名',async()=>{
+ for(const host of ['gemini.google.com','chat.deepseek.com']){const f=fixture([{ok:true}]);await f.click({id:12,url:`https://${host}/app`});assert.equal(f.calls.filter(c=>c[0]==='send').length,1);const bad=fixture([]);await bad.click({id:12,url:`https://${host}.evil.example/app`});assert.ok(!bad.calls.some(c=>c[0]==='send'));}
 });
